@@ -52,7 +52,8 @@ Network access, firewall/data-saver rules and traffic statistics use the same pr
    LineageOS 23.2 tree from the [`main`](https://github.com/gvwifi-los23/lineage-gvwifi/tree/main) branch
    (`scripts/3-build.sh kernel`) and copy `out/target/product/gvwifi/kernel` and `dt.img` into
    `prebuilt-kernel/` here. The same kernel and dt.img run both Android versions.
-4. `tools/HeliBoard/build.sh`: builds the Galaxy View keyboard APK (see the `main` branch README)
+4. `tools/HeliBoard/build.sh`: builds the Galaxy View keyboard APK (see the `main` branch README;
+   `tools/HeliBoard/setup-toolchain.sh` installs JDK 17 and the SDK/NDK once)
 5. `scripts/3-build.sh`: applies the patches, copies the prebuilt kernel, builds ROM zip + recovery
    - `KEEP_GOING=1`, `CCACHE=1`, `JOBS=N`. Soong analysis needs about 15 GB of RAM: with 28 GB for WSL,
      `JOBS=4` worked; more jobs ran out of memory.
