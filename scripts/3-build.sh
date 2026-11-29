@@ -10,7 +10,7 @@
 set -eo pipefail
 source ~/.profile
 
-TOP=${TOP:-$HOME/android/lineage}
+TOP=${TOP:-$HOME/android/lineage-24}   # own tree; ~/android/lineage stays 23.2 (the kernel is built there)
 TARGET=${TARGET:-recovery-and-rom}
 [ -n "${1:-}" ] && TARGET=$1
 # 16 threads but 24 GB WSL RAM: -j12 avoids OOM kills during metalava/R8.
@@ -96,7 +96,7 @@ newest="$OUT/lineage-$ver.zip"
 [ -f "$newest" ] || { echo "!! $newest not found"; exit 1; }
 cp "$newest" "$DIST/" && (cd "$DIST" && sha256sum "$(basename "$newest")" > "$(basename "$newest").sha256")
 # Drop the stale dated names (same inode as the new zip) so $OUT stays readable.
-find "$OUT" -maxdepth 1 -name 'lineage-23.2-*-gvwifi.zip*' ! -name "lineage-$ver.zip*" -delete
+find "$OUT" -maxdepth 1 -name 'lineage-*-gvwifi.zip*' ! -name "lineage-$ver.zip*" -delete
 cp "$OUT/boot.img" "$DIST/" 2>/dev/null || true
 
 # Hard size limits from BoardConfig; the bootloader also truncates ramdisks >~12 MB.
