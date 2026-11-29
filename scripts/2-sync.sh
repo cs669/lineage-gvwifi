@@ -4,7 +4,7 @@
 set -euo pipefail
 source ~/.profile
 
-TOP=${TOP:-$HOME/android/lineage}
+TOP=${TOP:-$HOME/android/lineage-24}   # own tree; ~/android/lineage stays 23.2 (the kernel is built there)
 PROJ=$(cd "$(dirname "$0")/.." && pwd)
 JOBS=${JOBS:-8}   # network jobs; more tends to trip GitHub rate limits
 

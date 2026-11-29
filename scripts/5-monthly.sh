@@ -1,28 +1,34 @@
 #!/usr/bin/env bash
-# Monthly (WSL): pull the build kit's new fixes, sync LineageOS 23.2 (the month's
+# Monthly (WSL): pull the build kit's new fixes, sync LineageOS 24.0 (the month's
 # security merge), and build. Runs 2-sync.sh and 3-build.sh; their options still apply.
+# Android 17 needs about 15 GB of RAM for Soong analysis: run it with JOBS=4.
 #
 #   scripts/5-monthly.sh
 #
-# UPSTREAM_REMOTE (default "upstream") is gvwifi-los23/lineage-gvwifi, merged into this
-# fork when it has new commits. A merge conflict stops the script before anything else runs.
+# UPSTREAM_REMOTE (default "upstream") is gvwifi-los23/lineage-gvwifi; its UPSTREAM_BRANCH
+# (default lineage-24.0) is merged into this branch when it has new commits.
+# The kernel can't be built in a 24.0 tree (no GCC): it's copied from the 23.2 tree at
+# KERNEL_TOP (default ~/android/lineage, built with `3-build.sh kernel` on the main branch).
+# A merge conflict stops the script before anything else runs.
 set -euo pipefail
 source ~/.profile
 
-TOP=${TOP:-$HOME/android/lineage}
+TOP=${TOP:-$HOME/android/lineage-24}   # own tree; ~/android/lineage stays 23.2 (the kernel is built there)
 PROJ=$(cd "$(dirname "$0")/.." && pwd)
 UPSTREAM_REMOTE=${UPSTREAM_REMOTE:-upstream}
-LAST="$HOME/gvwifi-dist/.last-security-patch"
+UPSTREAM_BRANCH=${UPSTREAM_BRANCH:-lineage-24.0}
+KERNEL_TOP=${KERNEL_TOP:-$HOME/android/lineage}
+LAST="$HOME/gvwifi-dist/.last-security-patch-24.0"
 
 # 1. The kit itself: this fork, then the original maintainer's new work.
 cd "$PROJ"
 git pull --ff-only
 if git remote get-url "$UPSTREAM_REMOTE" >/dev/null 2>&1; then
     git fetch -q "$UPSTREAM_REMOTE"
-    new=$(git log --oneline "HEAD..$UPSTREAM_REMOTE/main")
+    new=$(git log --oneline "HEAD..$UPSTREAM_REMOTE/$UPSTREAM_BRANCH")
     if [ -n "$new" ]; then
         echo "New upstream kit commits:"; echo "$new"
-        git merge --no-edit "$UPSTREAM_REMOTE/main" || { echo "!! merge conflict: resolve it, then re-run"; exit 1; }
+        git merge --no-edit "$UPSTREAM_REMOTE/$UPSTREAM_BRANCH" || { echo "!! merge conflict: resolve it, then re-run"; exit 1; }
     fi
 fi
 
@@ -60,7 +66,24 @@ if [ ! -f "$HB/out/HeliBoard.apk" ] || [ -n "$(find "$HB/patches" "$HB/build.sh"
     "$HB/build.sh"
 fi
 
-# 5. Build, then say whether this month actually moved the security patch.
+# 5. Prebuilt kernel: take the 23.2 tree's kernel and dt.img when they're newer than ours,
+#    and warn when the kernel patches here changed after that kernel was built.
+PK="$PROJ/prebuilt-kernel"
+K23="$KERNEL_TOP/out/target/product/gvwifi"
+for f in kernel dt.img; do
+    if [ -f "$K23/$f" ] && { [ ! -f "$PK/$f" ] || [ "$K23/$f" -nt "$PK/$f" ]; }; then
+        cp "$K23/$f" "$PK/$f" && echo "prebuilt-kernel/$f: copied from $K23"
+    fi
+done
+for f in kernel dt.img; do
+    [ -f "$PK/$f" ] || { echo "!! prebuilt-kernel/$f missing: run scripts/3-build.sh kernel in the 23.2 kit (main branch) first"; exit 1; }
+done
+if [ -n "$(find "$PROJ/patches/kernel" -name '*.patch' -newer "$PK/kernel" 2>/dev/null)" ]; then
+    echo "!! kernel patches changed after prebuilt-kernel/kernel was copied in. Building with the old kernel;"
+    echo "   if the change is real, rebuild it in the 23.2 kit (scripts/3-build.sh kernel) and re-run this."
+fi
+
+# 6. Build, then say whether this month actually moved the security patch.
 "$PROJ/scripts/3-build.sh"
 prop="$TOP/out/target/product/gvwifi/system/build.prop"
 spl=$(grep -m1 '^ro.build.version.security_patch=' "$prop" | cut -d= -f2)

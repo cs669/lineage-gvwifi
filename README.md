@@ -63,15 +63,21 @@ Builds are signed with release keys from `~/gvwifi-keys/release` when present (t
 without wiping data. The maintainer's 24.0 builds use the same keys as the 23.2 builds, so they install
 over 23.2 without a wipe.
 
-### This fork: own keys and monthly builds
+### This fork: own keys and monthly builds (Android 17)
+This branch builds in its own tree, `~/android/lineage-24`, so the 23.2 tree in `~/android/lineage`
+stays usable. That one is still needed: it's where the kernel gets built.
 1. Once: `CN="Your Name" scripts/4-make-keys.sh` makes this fork's release keys in `~/gvwifi-keys/release`
    (refuses to overwrite). Back that folder up off the PC: every later update needs the same keys.
-   Moving a tablet from the original maintainer's build to these keys needs one data wipe.
-2. Once: `git remote add upstream https://github.com/gvwifi-los23/lineage-gvwifi`
-3. Every month, after LineageOS merges the security patch: `scripts/5-monthly.sh`. It merges new
-   upstream kit commits (stops on a conflict), reports new commits on the pinned gvwifi trees without
-   following them, restores patched files so `repo sync` can move them, syncs, rebuilds HeliBoard only if
-   its patches changed, builds, and warns when the security patch is the same as the last build's.
+   The 23.2 and 24.0 builds share them, so going from this fork's 23.2 build to its 24.0 build keeps data.
+2. Once: `git remote add upstream https://github.com/gvwifi-los23/lineage-gvwifi`. Next to the 23.2 kit,
+   check this branch out as its own folder: `git worktree add ~/lineage-gvwifi-24 lineage-24.0`
+   (and copy `tools/HeliBoard/out/HeliBoard.apk` across, or run `tools/HeliBoard/build.sh` there).
+3. Every month, after LineageOS merges the security patch: `JOBS=4 scripts/5-monthly.sh`. It merges new
+   commits from upstream `lineage-24.0` (stops on a conflict), reports new commits on the pinned gvwifi
+   trees without following them, restores patched files so `repo sync` can move them, syncs, rebuilds
+   HeliBoard only if its patches changed, copies the kernel and dt.img from the 23.2 tree when that
+   one is newer, builds, and warns when the security patch is the same as the last 24.0 build's.
+   `JOBS=4`, because Soong analysis needs about 15 GB of RAM on Android 17.
 4. Keep TWRP's `security_patch` at or below the oldest ROM in use (see `twrp-gvwifi`).
 
 ## Docs

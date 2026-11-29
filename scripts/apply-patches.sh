@@ -11,7 +11,7 @@
 # allowlist). Their files are always restored to stock; the patches themselves
 # are applied only with PRIVATE=1, so a default (public) build never carries them.
 set -euo pipefail
-TOP=${TOP:-$HOME/android/lineage}
+TOP=${TOP:-$HOME/android/lineage-24}   # own tree; ~/android/lineage stays 23.2 (the kernel is built there)
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 PUBLIC="$ROOT/patches"
 PRIVATE_DIR="$ROOT/patches-private"
