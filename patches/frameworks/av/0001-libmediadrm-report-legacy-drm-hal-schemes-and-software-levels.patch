@@ -1,5 +1,5 @@
 diff --git a/drm/libmediadrm/DrmHalHidl.cpp b/drm/libmediadrm/DrmHalHidl.cpp
-index 33ea5ea..3df3729 100644
+index 7097781..da913a7 100644
 --- a/drm/libmediadrm/DrmHalHidl.cpp
 +++ b/drm/libmediadrm/DrmHalHidl.cpp
 @@ -40,6 +40,7 @@
@@ -7,10 +7,10 @@ index 33ea5ea..3df3729 100644
  #include <utils/Log.h>
  
 +#include <algorithm>
+ #include <strings.h>
  #include <iomanip>
  #include <vector>
- 
-@@ -529,7 +530,21 @@ DrmStatus DrmHalHidl::matchMimeTypeAndSecurityLevel(const sp<IDrmFactory>& facto
+@@ -534,7 +535,21 @@ DrmStatus DrmHalHidl::matchMimeTypeAndSecurityLevel(const sp<IDrmFactory>& facto
  
      sp<drm::V1_2::IDrmFactory> factoryV1_2 = drm::V1_2::IDrmFactory::castFrom(factory);
      if (factoryV1_2 == NULL) {
@@ -33,7 +33,7 @@ index 33ea5ea..3df3729 100644
      } else {
          auto hResult = factoryV1_2->isCryptoSchemeSupported_1_2(uuid, mimeType.c_str(),
                                                                  toHidlSecurityLevel(level));
-@@ -1530,9 +1545,43 @@ DrmStatus DrmHalHidl::getLogMessages(Vector<drm::V1_4::LogMessage>& logs) const
+@@ -1562,9 +1577,43 @@ DrmStatus DrmHalHidl::getLogMessages(Vector<drm::V1_4::LogMessage>& logs) const
  
  DrmStatus DrmHalHidl::getSupportedSchemes(std::vector<uint8_t>& schemes) const {
      Mutex::Autolock autoLock(mLock);
