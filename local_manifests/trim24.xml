@@ -41,4 +41,6 @@
   <remove-project name="LineageOS/android_vendor_qcom_opensource_usb" />
   <remove-project name="LineageOS/android_vendor_qcom_opensource_vibrator" />
   <remove-project name="LineageOS/android_vendor_qcom_opensource_wfd-commonsys" />
+  <!-- Added to LineageOS 24.0 on 2026-11-14; its Android.bp needs Qualcomm AudioReach modules that aren't in the tree. -->
+  <remove-project name="LineageOS/android_vendor_qcom_opensource_audio_mcs" />
 </manifest>
