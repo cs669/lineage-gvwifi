@@ -8,7 +8,7 @@ Unofficial LineageOS 23.2 for the Wi-Fi Galaxy View (Exynos 7580, Linux 3.10.108
 | Lunch | `lineage_gvwifi-bp4a-userdebug` |
 | Source | LineageOS 23.2 + [`local_manifests/gvwifi.xml`](local_manifests/gvwifi.xml) (pinned gvwifi trees) |
 | Changes | [`patches/<project path>/NNNN-*.patch`](patches), applied by [`scripts/apply-patches.sh`](scripts/apply-patches.sh) (idempotent; nothing is committed into the upstream repos) |
-| Latest build | `lineage-23.2-20261016-UNOFFICIAL-gvwifi.zip`, release-keys, security patch 2026-10-01 |
+| Latest build | `lineage-23.2-20261206-UNOFFICIAL-gvwifi.zip`, release-keys, security patch 2026-11-01 |
 
 ## Screenshots
 Build 20261005 on the SM-T670 (1920x1080, landscape).
@@ -25,7 +25,7 @@ Build 20261005 on the SM-T670 (1920x1080, landscape).
 ## Related repos
 - [`lineage-recovery-gvwifi`](https://github.com/gvwifi-los23/lineage-recovery-gvwifi): the LineageOS recovery built from this tree
 - [`twrp-gvwifi`](https://github.com/gvwifi-los23/twrp-gvwifi): TWRP 3.7.1 (twrp-14.1) with FBE decryption for this ROM
-- [`microg-companion-gvwifi`](https://github.com/gvwifi-los23/microg-companion-gvwifi): superseded; use official microG 0.3.17 or newer, which includes Play Age Signals
+- [`microg-companion-gvwifi`](https://github.com/gvwifi-los23/microg-companion-gvwifi): superseded; use official microG 0.3.18 (0.3.17 or newer includes Play Age Signals)
 
 ## Build
 1. Windows: `scripts\0-setup-wsl.ps1` (WSL Ubuntu 24.04), then in WSL `scripts/1-host-setup.sh`
@@ -65,7 +65,7 @@ without wiping data.
 - Charging only via the 19 V barrel adapter; micro-USB doesn't charge (it shows Discharging).
 - The bootloader (S-Boot T670UEU2APJ1) loads the whole boot/recovery image at `0x40204800` and
   copies the ramdisk to `0x42000000`: images over ~31.4 MB don't boot.
-- Key combos: recovery = Power + Volume Up; download mode = Power + Volume Down + Home;
+- Key combos: recovery = Power + Volume Up; download mode = Power + Volume Up + Volume Down (no Home button on this tablet);
   force restart = Power + Volume Down.
 
 ## Licenses
