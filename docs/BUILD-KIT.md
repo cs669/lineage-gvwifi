@@ -52,6 +52,7 @@ Build options: `KEEP_GOING=1` (report every failing module in one run), `CCACHE=
 | `kernel: 0015` ION keeps multi-heap allocations out of secure heaps | Codec2 allocates from "any heap"; a stray unprotected buffer in the secure `video` heap blocked protected (DRM) allocations with EPERM. Secure heaps are now skipped unless the request names only that heap or asks for protected memory |
 | `kernel: 0016` no SysRq from the UARTs | Warm reboots hung after the Galaxy View logo: UART1 picked up a break plus junk, which became SysRq commands, and SysRq `f` panicked the early kernel. The serial driver no longer handles SysRq |
 | `kernel: 0017` fuel gauge lock leak | `smart_fg_read_block_data()` never released its I2C lock, freezing the battery readings |
+| `kernel: 0018` sdfat accepts `time_offset=` | Android 16's vold mounts FAT cards with `time_offset=`; Samsung's sdfat driver (also used for vfat) rejected the unknown option, so FAT32/FAT16 SD cards never mounted. It now parses the option and uses it for timestamp conversion |
 | `frameworks/av: 0001` legacy DRM HAL schemes and levels | Android only asks drm@1.3+ HALs for their scheme list and drm@1.2+ for security levels, so the 2016 Widevine HAL was invisible to apps that check either way. The framework now probes known schemes and answers the software levels for older HALs |
 | `universal7580-common: 0008` Bluetooth profile services | Android 13+ starts a profile service only when `bluetooth.profile.<name>.enabled=true`; with none set only GATT and hearing aid ran, so audio devices paired but never connected |
 | `universal7580-common: 0009` Bluetooth audio module (A2DP) | separate `android.hardware.audio.service.bluetooth.universal7580` registers AOSP's reference `IModule/bluetooth` (ports passed explicitly; `createInstance(type)` alone has none) and the Bluetooth audio provider. Restarts with audioserver so a stale A2DP connection can't block reconnects |
@@ -73,6 +74,7 @@ Build options: `KEEP_GOING=1` (report every failing module in one run), `CCACHE=
 | `packages/inputmethods/LatinIME: 0001` not the default IME | Android 16 enables and selects the first system IME that is `isDefault` with a system-locale subtype, so LatinIME would otherwise win. LatinIME stays installed as an alternative (Settings > Keyboard) |
 | `kernel: 0014` clear and free per-inode fscrypt/fs-verity info | the backport never cleared `i_crypt_info`/`i_verity_info` on inode reuse nor freed them on eviction: recycled inodes inherited a stale Merkle tree (silent EIO on `packages.xml`/`roles.xml`, system_server crash loop) or another file's key (data garbage after reboot) |
 | `frameworks/base: 0004` default system IME with locale-less subtypes | HeliBoard declares its languages at runtime (`method_dummy.xml` has one placeholder subtype without a locale), so it could never match the system locale and first boot fell back to LatinIME. A system IME marked `isDefault` whose XML subtypes name no language now counts as covering any locale |
+| `frameworks/base: 0005` current Play Store version for the microG Companion | Play Age Signals 0.0.4 rejects a Play Store below version code 85222500 (error -6); microG's Companion reports 84022636. Ordinary apps now see 85222500 for the official microG-signed Companion; app stores, the system and the Companion itself see the real version |
 
 ## Keyboard: HeliBoard, Galaxy View fork
 
@@ -141,7 +143,7 @@ adb shell settings put system min_refresh_rate 60.0
 adb shell settings put system peak_refresh_rate 60.0
 ```
 
-- **Now set to 1** (one app at a time) — see also `disabled-apps.txt` (24
+- **Now set to 3 in the ROM overlay** (was 1 up to 20261016; 1 killed microG's Age Signals service as soon as an app bound it) — see also `disabled-apps.txt` (24
   unused system apps disabled with `pm disable-user`; `pm enable <pkg>` to undo),
   status-bar battery % on (`lineagesettings system
   status_bar_show_battery_percent=2`), plain wallpaper `solid-wallpaper.png`.
